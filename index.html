@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semakan Email DELIMa</title>
+    
+    <!-- Google Fonts: Montserrat (Geometric Font) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        warm: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b', // Amber/Warm tone
+                            600: '#d97706',
+                            700: '#b45309',
+                            900: '#78350f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom animations for smooth transitions */
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 3px solid #f59e0b;
+            width: 24px;
+            height: 24px;
+            -webkit-animation: spin 1s linear infinite;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 antialiased min-h-screen flex items-center justify-center p-4">
+
+    <!-- Main Card Container -->
+    <main class="w-full max-w-lg bg-white rounded-2xl shadow-xl overflow-hidden border-t-8 border-warm-500">
+        
+        <!-- Header Section -->
+        <header class="px-8 pt-8 pb-6 bg-white border-b border-gray-100">
+            <div class="flex items-center justify-center mb-4 text-warm-600">
+                <!-- Academic/Professional Icon (Lucide SVG) -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold text-center text-gray-900 mb-2">Semakan Email DELIMa</h1>
+            <p class="text-sm text-center text-gray-500 font-medium">Sistem Pengesahan Identiti & Akaun DELIMa KPM</p>
+        </header>
+
+        <!-- Search Form Section -->
+        <section class="p-8">
+            <form id="searchForm" class="space-y-6" onsubmit="event.preventDefault(); searchStudent();">
+                <div>
+                    <label for="icInput" class="block text-sm font-semibold text-gray-700 mb-2">
+                        Nombor Kad Pengenalan (MyKad)
+                    </label>
+                    <input 
+                        type="text" 
+                        id="icInput" 
+                        class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-warm-500 focus:border-warm-500 transition-colors bg-gray-50 focus:bg-white text-gray-900 font-medium tracking-wide"
+                        placeholder="Contoh: 040101141234"
+                        pattern="\d{12}"
+                        title="Sila masukkan 12 digit nombor MyKad tanpa sengkang (-)"
+                        required
+                    >
+                    <p class="text-xs text-gray-400 mt-2">Sila masukkan 12 digit nombor MyKad tanpa sengkang (-).</p>
+                </div>
+
+                <button 
+                    type="submit" 
+                    id="submitBtn"
+                    class="w-full bg-warm-600 hover:bg-warm-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex justify-center items-center gap-2"
+                >
+                    <span id="btnText">Semak Maklumat</span>
+                    <div id="btnLoader" class="loader hidden"></div>
+                </button>
+            </form>
+
+            <!-- Results Section (Hidden by default) -->
+            <div id="resultContainer" class="hidden mt-8 pt-6 border-t border-gray-100 fade-in">
+                <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">Keputusan Carian</h3>
+                
+                <!-- Success Result -->
+                <div id="successData" class="hidden space-y-4 bg-warm-50 p-5 rounded-xl border border-warm-100">
+                    <div>
+                        <p class="text-xs text-warm-700 font-semibold mb-1">Nama Penuh</p>
+                        <p id="resultName" class="text-lg font-bold text-gray-900"></p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-warm-700 font-semibold mb-1">E-mel DELIMa</p>
+                        <p id="resultEmail" class="text-md font-medium text-gray-800"></p>
+                    </div>
+                </div>
+
+                <!-- Error Result -->
+                <div id="errorData" class="hidden bg-red-50 p-4 rounded-xl border border-red-100 flex items-start gap-3 text-red-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <div>
+                        <p class="font-bold text-sm">Rekod Tidak Ditemui</p>
+                        <p class="text-xs mt-1">Sila pastikan nombor MyKad dimasukkan dengan betul atau hubungi pihak pentadbiran jika masalah berterusan.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Notice -->
+            <div class="mt-8 text-center">
+                <p class="text-[10px] text-gray-400 max-w-xs mx-auto">
+                    Data diambil dari pangkalan data sekolah. Tertakluk kepada polisi privasi maklumat KPM.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // URL Web App Apps Script anda telah dimasukkan di sini
+        const APPS_SCRIPT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyfQQvLcYpliBZl6jho1oAN_0aPE2q2tGUIMYHglb7J6vT6j1iGFoYvB5n-lNsP_4z_/exec'; 
+
+        async function searchStudent() {
+            const inputIc = document.getElementById('icInput').value.trim();
+            const btnText = document.getElementById('btnText');
+            const btnLoader = document.getElementById('btnLoader');
+            const submitBtn = document.getElementById('submitBtn');
+            const resultContainer = document.getElementById('resultContainer');
+            const successData = document.getElementById('successData');
+            const errorData = document.getElementById('errorData');
+
+            // Reset UI State
+            resultContainer.classList.add('hidden');
+            successData.classList.add('hidden');
+            errorData.classList.add('hidden');
+            
+            // Show Loader
+            btnText.textContent = 'Menyemak...';
+            btnLoader.classList.remove('hidden');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-80', 'cursor-not-allowed');
+
+            try {
+                let studentData = null;
+
+                if (APPS_SCRIPT_WEB_APP_URL && APPS_SCRIPT_WEB_APP_URL !== '') {
+                    // Berhubung terus dengan Apps Script API melalui GET request
+                    const url = `${APPS_SCRIPT_WEB_APP_URL}?ic=${encodeURIComponent(inputIc)}`;
+                    
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error('Gagal menyambung ke pangkalan data.');
+                    
+                    const resultData = await response.json();
+                    
+                    if (resultData.status === 'success') {
+                        studentData = {
+                            name: resultData.data.name,
+                            email: resultData.data.email
+                        };
+                    } else if (resultData.status === 'not_found') {
+                        studentData = null; // Rekod tiada
+                    } else {
+                        throw new Error(resultData.message || 'Ralat yang tidak diketahui.');
+                    }
+                }
+
+                // Paparkan keputusan
+                resultContainer.classList.remove('hidden');
+                
+                if (studentData) {
+                    // Data ditemui
+                    document.getElementById('resultName').textContent = studentData.name;
+                    document.getElementById('resultEmail').textContent = studentData.email;
+                    successData.classList.remove('hidden');
+                } else {
+                    // Data tidak ditemui
+                    errorData.classList.remove('hidden');
+                }
+
+            } catch (error) {
+                console.error("Error fetching data:", error);
+                resultContainer.classList.remove('hidden');
+                errorData.classList.remove('hidden');
+                errorData.querySelector('p.text-xs').textContent = "Ralat sistem. Sila pastikan pautan Apps Script betul dan Google Sheet mempunyai data yang sah.";
+            } finally {
+                // Sembunyikan Loader & Aktifkan butang semula
+                btnText.textContent = 'Semak Maklumat';
+                btnLoader.classList.add('hidden');
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-80', 'cursor-not-allowed');
+            }
+        }
+    </script>
+</body>
+</html>
